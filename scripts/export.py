@@ -377,4 +377,13 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:
+        import traceback
+        DATA.mkdir(parents=True, exist_ok=True)
+        (DATA / "export-error.txt").write_text(
+            traceback.format_exc(), encoding="utf-8")
+        traceback.print_exc()
+        # 暫時診斷：回 0 讓 commit 步驟把錯誤檔推上來供查閱
+        sys.exit(0)
