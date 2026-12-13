@@ -22,7 +22,7 @@ def _get(url, payload=None):
     import subprocess
     import time
     last = None
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(
                 url, data=json.dumps(payload).encode() if payload else None,
@@ -32,7 +32,12 @@ def _get(url, payload=None):
                 return json.loads(r.read().decode("utf-8"))
         except Exception as exc:  # noqa: BLE001
             last = exc
-            time.sleep(2 * (attempt + 1))
+            code = getattr(exc, "code", None)
+            print(f"fetch retry {attempt + 1}/6 code={code} {url[:90]}",
+                  file=sys.stderr, flush=True)
+            # Firestore 配額 429：長退避等配額恢復
+            time.sleep(45 * (attempt + 1) if code in (429, 503)
+                       else 2 * (attempt + 1))
     # curl 備援（部分網路環境會截斷 urllib 讀取）
     cmd = ["curl", "-s", "--fail", "--max-time", "180",
            "-H", "Content-Type: application/json"]
