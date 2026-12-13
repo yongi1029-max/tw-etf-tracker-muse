@@ -192,6 +192,7 @@ def main():
           f"history={len(history)}")
 
     board = []
+    DATA.mkdir(parents=True, exist_ok=True)
     details_chunks = [{}, {}, {}, {}]
     for code in sorted(etfs):
         etf, q = etfs[code], quotes.get(code, {})
@@ -373,6 +374,9 @@ def main():
     (DATA / "board.json").write_text(json.dumps(
         {"trade_date": trade_date, "count": len(board), "rows": board},
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    err_file = DATA / "export-error.txt"
+    if err_file.exists():
+        err_file.unlink()
     print(f"board rows={len(board)} trade_date={trade_date}")
 
 
