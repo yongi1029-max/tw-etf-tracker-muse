@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# 2026-12-15 手動觸發匯出（排程未跑，push 觸發 workflow）
 """台股 ETF 追蹤公開唯讀版：Firestore 公開唯讀 REST -> 靜態 JSON。
 
 產出 data/board.json（全市場篩選欄位）與 data/details-{0..3}.json（詳情分片）。
